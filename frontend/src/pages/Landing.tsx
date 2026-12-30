@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Bot, MessageSquare, Zap, Target, Briefcase, Smile, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Bot, Briefcase, Smile, CheckCircle2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 const examples = [

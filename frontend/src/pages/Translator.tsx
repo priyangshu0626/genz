@@ -18,6 +18,7 @@ const loadingTexts = [
 export default function Translator() {
   const [mode, setMode] = useState<'z2m' | 'm2z'>('z2m');
   const [input, setInput] = useState('');
+  const [translationError, setTranslationError] = useState('');
   const [output, setOutput] = useState('');
   const [isTranslating, setIsTranslating] = useState(false);
   const [loadingTextIndex, setLoadingTextIndex] = useState(0);
@@ -38,6 +39,7 @@ export default function Translator() {
 
   const handleTranslate = async () => {
     if (!input.trim()) return;
+    setTranslationError('');
     setIsTranslating(true);
     setOutput('');
     
@@ -54,21 +56,14 @@ export default function Translator() {
       if (!res.ok) throw new Error("API Error");
       
       const data = await res.json();
+      if (typeof data.translated_text !== 'string' || !data.translated_text.trim()) {
+        throw new Error("Empty translation");
+      }
       setOutput(data.translated_text);
+    } catch {
+      setTranslationError("Translation unavailable. Please try again later.");
+    } finally {
       setIsTranslating(false);
-    } catch (error) {
-      console.warn("Backend unavailable or not configured. Using fallback mock translation.");
-      // Fallback Simulate API Call
-      setTimeout(() => {
-        let result = "";
-        if (mode === 'z2m') {
-          result = "I understand your perspective, however, we must prioritize our strategic objectives moving forward.";
-        } else {
-          result = "nah bro that's actually wild 💀 ain't no way we doing all that rn";
-        }
-        setOutput(result);
-        setIsTranslating(false);
-      }, 2000);
     }
   };
 
@@ -191,6 +186,8 @@ export default function Translator() {
                   </motion.p>
                 </AnimatePresence>
               </div>
+            ) : translationError ? (
+              <p role="alert">{translationError}</p>
             ) : output ? (
               <p className="text-xl md:text-2xl font-medium text-white/90 whitespace-pre-wrap">{output}</p>
             ) : (
